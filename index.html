@@ -2,15 +2,20 @@
 <html>
 <head>
   <script>
-    // Runs when any code on the page crashes
     window.addEventListener('error', (event) => {
-      console.log('Caught an error:', {
-        message: event.message,        // what went wrong
-        file: event.filename,          // which file
-        line: event.lineno,            // which line
-        stack: event.error?.stack,     // the path the code took
-        time: new Date().toISOString() // when it happened
-      });
+      const report = {
+        message: event.message,
+        file: event.filename,
+        line: event.lineno,
+        stack: event.error?.stack,
+        time: new Date().toISOString()
+      };
+
+      fetch('http://localhost:5000/errors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(report)
+      }).catch(() => console.log('Server is not running'));
     });
   </script>
 </head>
@@ -20,7 +25,7 @@
   <script>
     document.getElementById('breakBtn').addEventListener('click', () => {
       const user = undefined;
-      console.log(user.name); // this crashes on purpose
+      console.log(user.name);
     });
   </script>
 </body>
