@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script>
+    // Runs when any code on the page crashes
+    window.addEventListener('error', (event) => {
+      console.log('Caught an error:', {
+        message: event.message,        // what went wrong
+        file: event.filename,          // which file
+        line: event.lineno,            // which line
+        stack: event.error?.stack,     // the path the code took
+        time: new Date().toISOString() // when it happened
+      });
+    });
+  </script>
+</head>
+<body>
+  <button id="breakBtn">Break it</button>
+
+  <script>
+    document.getElementById('breakBtn').addEventListener('click', () => {
+      const user = undefined;
+      console.log(user.name); // this crashes on purpose
+    });
+  </script>
+</body>
+</html>
