@@ -1,13 +1,29 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.post('/errors', (req, res) => {
-  console.log('Received:', req.body);
+const ErrorReport = mongoose.model('ErrorReport', {
+  message: String,
+  file: String,
+  line: Number,
+  stack: String,
+  time: Date
+});
+
+app.post('/errors', async (req, res) => {
+  await ErrorReport.create(req.body);
   res.sendStatus(201);
 });
 
-app.listen(5000, () => console.log('Server running on port 5000'));
+app.get('/errors', async (req, res) => {
+  const errors = await ErrorReport.find().sort({ time: -1 });
+  res.json(errors);
+});
+
+mongoose.connect(process.env.MONGO_URL).then(() => {
+  app.listen(5000, () => console.log('Database connected, server on port 5000'));
+});
