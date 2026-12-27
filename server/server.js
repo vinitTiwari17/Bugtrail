@@ -23,7 +23,19 @@ app.get('/errors', async (req, res) => {
   const errors = await ErrorReport.find().sort({ time: -1 });
   res.json(errors);
 });
-
+app.get('/issues', async (req, res) => {
+  const issues = await ErrorReport.aggregate([
+    {
+      $group: {
+        _id: { message: '$message', file: '$file', line: '$line' },
+        count: { $sum: 1 },
+        lastSeen: { $max: '$time' }
+      }
+    },
+    { $sort: { lastSeen: -1 } }
+  ]);
+  res.json(issues);
+});
 mongoose.connect(process.env.MONGO_URL).then(() => {
   app.listen(5000, () => console.log('Database connected, server on port 5000'));
 });

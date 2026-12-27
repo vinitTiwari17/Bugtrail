@@ -1,30 +1,32 @@
 import { useEffect, useState } from 'react';
 
-type ErrorReport = {
-  _id: string;
-  message: string;
-  line: number;
-  time: string;
+type Issue = {
+  _id: { message: string; file: string; line: number };
+  count: number;
+  lastSeen: string;
 };
 
 function App() {
-  const [errors, setErrors] = useState<ErrorReport[]>([]);
+  const [issues, setIssues] = useState<Issue[]>([]);
 
   useEffect(() => {
-    fetch('http://localhost:5000/errors')
+    fetch('http://localhost:5000/issues')
       .then((res) => res.json())
-      .then((data) => setErrors(data));
+      .then((data) => setIssues(data));
   }, []);
 
   return (
     <main style={{ padding: 24 }}>
       <h1>BugTrail</h1>
-      <p>Total errors: {errors.length}</p>
+      <p>Total issues: {issues.length}</p>
 
-      {errors.map((error) => (
-        <div key={error._id} style={{ border: '1px solid gray', padding: 12, marginBottom: 12 }}>
-          <strong>{error.message}</strong>
-          <p>Line {error.line} · {new Date(error.time).toLocaleString()}</p>
+      {issues.map((issue) => (
+        <div key={JSON.stringify(issue._id)} style={{ border: '1px solid gray', padding: 12, marginBottom: 12 }}>
+          <strong>{issue._id.message}</strong>
+          <p>
+            Line {issue._id.line} · Happened {issue.count} times · Last seen{' '}
+            {new Date(issue.lastSeen).toLocaleString()}
+          </p>
         </div>
       ))}
     </main>
