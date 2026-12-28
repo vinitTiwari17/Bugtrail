@@ -2,13 +2,23 @@
 <html>
 <head>
   <script>
+    const breadcrumbs = ['Page opened'];
+
+    // Remember the last 10 clicks
+    document.addEventListener('click', (event) => {
+      const el = event.target;
+      breadcrumbs.push('Clicked ' + el.tagName.toLowerCase() + (el.id ? ' #' + el.id : ''));
+      if (breadcrumbs.length > 10) breadcrumbs.shift();
+    }, true);
+
     window.addEventListener('error', (event) => {
       const report = {
         message: event.message,
         file: event.filename,
         line: event.lineno,
         stack: event.error?.stack,
-        time: new Date().toISOString()
+        time: new Date().toISOString(),
+        breadcrumbs
       };
 
       fetch('http://localhost:5000/errors', {
@@ -20,6 +30,8 @@
   </script>
 </head>
 <body>
+  <button id="homeBtn">Home</button>
+  <button id="cartBtn">Cart</button>
   <button id="breakBtn">Break it</button>
 
   <script>
