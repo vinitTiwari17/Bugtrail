@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f1117; color: #e6e6e6; font-family: system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.status { color: #9aa0aa; }
+.stats { display: flex; gap: 12px; margin-bottom: 16px; }
+.stats div, article { background: #181b23; border: 1px solid #2a2e39; border-radius: 10px; padding: 16px; }
+.stats div { flex: 1; }
+.stats b { display: block; font-size: 28px; }
+nav { display: flex; gap: 8px; margin-bottom: 16px; }
+button { background: #181b23; color: inherit; border: 1px solid #2a2e39; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+button.active { background: #4f46e5; }
+article { margin-bottom: 12px; }
+h2 { font-size: 16px; overflow-wrap: anywhere; }
+article p, summary { color: #9aa0aa; }
+summary { cursor: pointer; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.Crash { background: #7f1d1d; }
+.Promise { background: #78350f; }
+.API { background: #1e3a8a; }
