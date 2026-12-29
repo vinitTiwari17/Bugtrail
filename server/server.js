@@ -1,28 +1,31 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const { rateLimit } = require('express-rate-limit');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '20kb' })); // reject very large data
+
+// At most 60 error reports per minute from one address
+const reportLimit = rateLimit({ windowMs: 60 * 1000, limit: 60 });
 
 const ErrorReport = mongoose.model('ErrorReport', {
-  message: String,
+  message: { type: String, required: true, maxlength: 500 },
   file: String,
   line: Number,
-  stack: String,
+  stack: { type: String, maxlength: 5000 },
   time: Date,
   breadcrumbs: [String]
 });
 
-app.post('/errors', async (req, res) => {
-  await ErrorReport.create(req.body);
-  res.sendStatus(201);
-});
-
-app.get('/errors', async (req, res) => {
-  const errors = await ErrorReport.find().sort({ time: -1 });
-  res.json(errors);
+app.post('/errors', reportLimit, async (req, res) => {
+  try {
+    await ErrorReport.create(req.body);
+    res.sendStatus(201);
+  } catch {
+    res.sendStatus(400); // bad data
+  }
 });
 
 app.get('/issues', async (req, res) => {
