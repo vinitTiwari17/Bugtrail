@@ -4,6 +4,7 @@ type Issue = {
   _id: { message: string; file: string; line: number };
   count: number;
   lastSeen: string;
+  breadcrumbs?: string[];
 };
 
 function App() {
@@ -27,6 +28,9 @@ function App() {
             Line {issue._id.line} · Happened {issue.count} times · Last seen{' '}
             {new Date(issue.lastSeen).toLocaleString()}
           </p>
+          <ol>
+            {issue.breadcrumbs?.map((step, i) => <li key={i}>{step}</li>)}
+          </ol>
         </div>
       ))}
     </main>
