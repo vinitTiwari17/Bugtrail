@@ -3,41 +3,78 @@
 <head>
   <script>
     const breadcrumbs = ['Page opened'];
+    const originalFetch = window.fetch;
 
-    // Remember the last 10 clicks
+    function addStep(step) {
+      breadcrumbs.push(step);
+      if (breadcrumbs.length > 10) breadcrumbs.shift();
+    }
+
+    function sendReport(details) {
+      originalFetch('http://localhost:5000/errors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...details, time: new Date().toISOString(), breadcrumbs })
+      }).catch(() => console.log('Server is not running'));
+    }
+
     document.addEventListener('click', (event) => {
       const el = event.target;
-      breadcrumbs.push('Clicked ' + el.tagName.toLowerCase() + (el.id ? ' #' + el.id : ''));
-      if (breadcrumbs.length > 10) breadcrumbs.shift();
+      addStep('Clicked ' + el.tagName.toLowerCase() + (el.id ? ' #' + el.id : ''));
     }, true);
 
+    // Crashes
     window.addEventListener('error', (event) => {
-      const report = {
+      sendReport({
         message: event.message,
         file: event.filename,
         line: event.lineno,
-        stack: event.error?.stack,
-        time: new Date().toISOString(),
-        breadcrumbs
-      };
-
-      fetch('http://localhost:5000/errors', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(report)
-      }).catch(() => console.log('Server is not running'));
+        stack: event.error?.stack
+      });
     });
+
+    // Failed promises
+    window.addEventListener('unhandledrejection', (event) => {
+      sendReport({
+        message: 'Unhandled promise: ' + (event.reason?.message || event.reason),
+        stack: event.reason?.stack
+      });
+    });
+
+    // Failed API calls
+    window.fetch = async (...args) => {
+      // Drop the part after "?" because it may hold private data
+      const url = String(args[0]?.url || args[0]).split('?')[0];
+      try {
+        const res = await originalFetch(...args);
+        if (!res.ok) sendReport({ message: 'API failed: ' + res.status + ' ' + url });
+        return res;
+      } catch (error) {
+        sendReport({ message: 'Network error: ' + url, stack: error.stack });
+        throw error;
+      }
+    };
   </script>
 </head>
 <body>
   <button id="homeBtn">Home</button>
   <button id="cartBtn">Cart</button>
   <button id="breakBtn">Break it</button>
+  <button id="promiseBtn">Fail a promise</button>
+  <button id="apiBtn">Call bad API</button>
 
   <script>
     document.getElementById('breakBtn').addEventListener('click', () => {
       const user = undefined;
       console.log(user.name);
+    });
+
+    document.getElementById('promiseBtn').addEventListener('click', () => {
+      Promise.reject(new Error('Data failed to load'));
+    });
+
+    document.getElementById('apiBtn').addEventListener('click', () => {
+      fetch('http://localhost:5000/missing').catch(() => {});
     });
   </script>
 </body>

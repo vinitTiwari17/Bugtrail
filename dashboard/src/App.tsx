@@ -24,8 +24,8 @@ function App() {
       {issues.map((issue) => (
         <div key={JSON.stringify(issue._id)} style={{ border: '1px solid gray', padding: 12, marginBottom: 12 }}>
           <strong>{issue._id.message}</strong>
-          <p>
-            Line {issue._id.line} · Happened {issue.count} times · Last seen{' '}
+          <p>         
+               {issue._id.line ? `Line ${issue._id.line} · ` : ''}Happened {issue.count} times · Last seen{' '}
             {new Date(issue.lastSeen).toLocaleString()}
           </p>
           <ol>
