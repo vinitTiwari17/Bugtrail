@@ -45,5 +45,6 @@ app.get('/issues', async (req, res) => {
 });
 
 mongoose.connect(process.env.MONGO_URL).then(() => {
-  app.listen(5000, () => console.log('Database connected, server on port 5000'));
+  const port = process.env.PORT || 5000; // Render gives its own port
+  app.listen(port, () => console.log('Database connected, server on port ' + port));
 });
