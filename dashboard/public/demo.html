@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script>
+    const breadcrumbs = ['Page opened'];
+    const originalFetch = window.fetch;
+
+    function addStep(step) {
+      breadcrumbs.push(step);
+      if (breadcrumbs.length > 10) breadcrumbs.shift();
+    }
+
+    function sendReport(details) {
+      originalFetch('https://bugtrail-szmd.onrender.com/errors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...details, time: new Date().toISOString(), breadcrumbs })
+      }).catch(() => console.log('Server is not running'));
+    }
+
+    document.addEventListener('click', (event) => {
+      const el = event.target;
+      addStep('Clicked ' + el.tagName.toLowerCase() + (el.id ? ' #' + el.id : ''));
+    }, true);
+
+    // Crashes
+    window.addEventListener('error', (event) => {
+      sendReport({
+        message: event.message,
+        file: event.filename,
+        line: event.lineno,
+        stack: event.error?.stack
+      });
+    });
+
+    // Failed promises
+    window.addEventListener('unhandledrejection', (event) => {
+      sendReport({
+        message: 'Unhandled promise: ' + (event.reason?.message || event.reason),
+        stack: event.reason?.stack
+      });
+    });
+
+    // Failed API calls
+    window.fetch = async (...args) => {
+      // Drop the part after "?" because it may hold private data
+      const url = String(args[0]?.url || args[0]).split('?')[0];
+      try {
+        const res = await originalFetch(...args);
+        if (!res.ok) sendReport({ message: 'API failed: ' + res.status + ' ' + url });
+        return res;
+      } catch (error) {
+        sendReport({ message: 'Network error: ' + url, stack: error.stack });
+        throw error;
+      }
+    };
+  </script>
+</head>
+<body>
+  <button id="homeBtn">Home</button>
+  <button id="cartBtn">Cart</button>
+  <button id="breakBtn">Break it</button>
+  <button id="promiseBtn">Fail a promise</button>
+  <button id="apiBtn">Call bad API</button>
+
+  <script>
+    document.getElementById('breakBtn').addEventListener('click', () => {
+      const user = undefined;
+      console.log(user.name);
+    });
+
+    document.getElementById('promiseBtn').addEventListener('click', () => {
+      Promise.reject(new Error('Data failed to load'));
+    });
+
+    document.getElementById('apiBtn').addEventListener('click', () => {
+      fetch('https://bugtrail-szmd.onrender.com/missing').catch(() => {});
+    });
+  </script>
+</body>
+</html>

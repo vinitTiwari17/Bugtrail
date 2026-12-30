@@ -22,7 +22,7 @@ function App() {
 
   useEffect(() => {
     const load = () =>
-      fetch('http://localhost:5000/issues')
+            fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/issues')
         .then((res) => res.json())
         .then((data) => {
           setIssues(data);
